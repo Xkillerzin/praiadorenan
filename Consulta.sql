@@ -291,7 +291,59 @@ WHERE idAluguel = 1;
 
 	DELETE FROM Aluguel
 		WHERE idAluguel = 1;
+		
+		
+/*1. Se tentar excluir direto da tabela Aluguel teremos um problema? Sim.
+O problema ocorre porque existem registros em tabelas relacionadas que dependem do aluguel, como:
 
+AluguelEquipamento (tabela associativa)
+
+AluguelFormaPagamento (se existir)
+
+Outras tabelas que possuem FK (chave estrangeira) apontando para idAluguel.
+
+Quando tentamos dar:
+
+DELETE FROM Aluguel WHERE idAluguel = X; 
+
+2. Por que isto ocorre?
+
+Porque o banco de dados protege a integridade referencial.
+
+Ou seja:
+
+Se você excluir um aluguel que ainda tem equipamentos vinculados,
+
+você deixaria registros “órfãos” na tabela AluguelEquipamento.
+
+O MySQL impede isso.
+
+3. Como resolver?
+
+
+Solução – Excluir primeiro nas tabelas filhas e depois na tabela aluguel
+
+(forma mais comum e aceita em provas)
+
+Código correto:
+DELETE FROM AluguelEquipamento
+WHERE idAluguel = 1;
+
+DELETE FROM AluguelFormaPagamento
+WHERE idAluguel = 1;   -- se tiver essa tabela
+
+DELETE FROM Pagamento
+WHERE idAluguel = 1;   -- caso exista pagamento ligado ao aluguel
+
+DELETE FROM Aluguel
+WHERE idAluguel = 1;
+
+
+Explicação:
+Primeiro você apaga tudo que depende do aluguel,
+e só por último apaga o aluguel em si.
+
+*/
 
 SELECT 
     E.nomeEquipamento,
